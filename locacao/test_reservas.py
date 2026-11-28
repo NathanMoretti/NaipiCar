@@ -43,17 +43,26 @@ class ReservarVeiculoTests(TestCase):
         self.assertEqual(reserva.valor_total, Decimal("450.00"))
         self.assertEqual(reserva.status, Status.PENDENTE)
 
+    def reservar_com_mensagem(self, retirada, devolucao):
+        resposta = self.client.post(self.url, {"data_retirada": retirada.isoformat(),
+                                               "data_devolucao": devolucao.isoformat()}, follow=True)
+        return " ".join(str(m) for m in resposta.context["messages"])
+
     def test_recusa_periodo_ja_ocupado(self):
+        # RN03: a primeira reserva é de outra pessoa (a RN07 é testada à parte)
+        outro = criar_cliente(email="outro@teste.com", cpf="11144477735")
+        criar_reserva(self.veiculo, outro, dia(1), dia(4), status=Status.PENDENTE)
         self.client.force_login(self.cliente)
-        self.reservar(dia(1), dia(4))
-        self.reservar(dia(2), dia(5))  # sobrepõe a primeira
+        mensagem = self.reservar_com_mensagem(dia(2), dia(5))  # sobrepõe a primeira
+        self.assertIn("já está reservado nesse período", mensagem)
         self.assertEqual(Reserva.objects.count(), 1)
 
     def test_mesmo_dia_da_devolucao_conta_como_ocupado(self):
-        # Comportamento atual: quem retira no dia em que outro devolve ainda é barrado
+        # Sem horário de retirada/devolução, quem retira no dia em que outro devolve ainda é barrado
+        outro = criar_cliente(email="outro@teste.com", cpf="11144477735")
+        criar_reserva(self.veiculo, outro, dia(1), dia(4), status=Status.CONFIRMADA)
         self.client.force_login(self.cliente)
-        self.reservar(dia(1), dia(4))
-        self.reservar(dia(4), dia(6))
+        self.assertIn("já está reservado nesse período", self.reservar_com_mensagem(dia(4), dia(6)))
         self.assertEqual(Reserva.objects.count(), 1)
 
     def test_reserva_cancelada_libera_o_periodo(self):
@@ -164,3 +173,53 @@ class ListaDeVeiculosTests(TestCase):
         criar_veiculo()
         self.assertEqual(self.client.get(reverse("index")).status_code, 200)
         self.assertEqual(self.client.get(reverse("veiculos")).status_code, 200)
+
+
+class RegrasDaReservaPeloSiteTests(TestCase):
+    """RN06 (antecedência mínima) e RN07 (um veículo por vez) valem para a reserva feita pelo site."""
+
+    def setUp(self):
+        self.cliente = criar_cliente()
+        self.veiculo = criar_veiculo()
+        self.outro_veiculo = criar_veiculo(placa="XYZ9A87", modelo="Renegade")
+        self.client.force_login(self.cliente)
+
+    def reservar(self, veiculo, retirada, devolucao):
+        resposta = self.client.post(reverse("reservar_veiculo", args=[veiculo.id]), {
+            "data_retirada": retirada.isoformat(), "data_devolucao": devolucao.isoformat()}, follow=True)
+        return " ".join(str(m) for m in resposta.context["messages"])
+
+    def test_rn06_retirada_hoje_pelo_site_e_recusada(self):
+        self.assertIn("antecedência", self.reservar(self.veiculo, dia(0), dia(2)))
+        self.assertFalse(Reserva.objects.exists())
+
+    def test_rn06_retirada_amanha_e_aceita(self):
+        self.reservar(self.veiculo, dia(1), dia(3))
+        self.assertEqual(Reserva.objects.count(), 1)
+
+    def test_rn06_campos_de_data_comecam_amanha(self):
+        resposta = self.client.get(reverse("veiculos"))
+        self.assertContains(resposta, f'min="{dia(1).isoformat()}"')
+
+    def test_rn07_segunda_reserva_em_andamento_e_recusada(self):
+        self.reservar(self.veiculo, dia(1), dia(3))
+        mensagem = self.reservar(self.outro_veiculo, dia(10), dia(12))  # outro carro, outro período
+        self.assertIn("já tem uma reserva em andamento", mensagem)
+        self.assertEqual(Reserva.objects.count(), 1)
+
+    def test_rn07_confirmada_atrasada_ainda_conta(self):
+        criar_reserva(self.veiculo, self.cliente, dia(-5), dia(-1), status=Status.CONFIRMADA)  # carro não voltou
+        self.assertIn("já tem uma reserva em andamento", self.reservar(self.outro_veiculo, dia(1), dia(3)))
+
+    def test_rn07_depois_de_cancelada_ou_concluida_pode_reservar_de_novo(self):
+        for situacao in (Status.CANCELADA, Status.CONCLUIDA):
+            with self.subTest(situacao=situacao):
+                Reserva.objects.all().delete()
+                criar_reserva(self.veiculo, self.cliente, dia(2), dia(4), status=situacao)
+                self.reservar(self.outro_veiculo, dia(1), dia(3))
+                self.assertEqual(Reserva.objects.filter(veiculo=self.outro_veiculo).count(), 1)
+
+    def test_rn07_pendente_que_ja_passou_nao_bloqueia(self):
+        criar_reserva(self.veiculo, self.cliente, dia(-6), dia(-3), status=Status.PENDENTE)  # nunca confirmada
+        self.reservar(self.outro_veiculo, dia(1), dia(3))
+        self.assertEqual(Reserva.objects.filter(veiculo=self.outro_veiculo).count(), 1)

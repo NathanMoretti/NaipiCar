@@ -51,7 +51,25 @@ VEICULOS = [
     ('CAR1K12', 'Jeep', 'Compass', 2025, 5200, 'SUV', 'C', True),
     ('RES2L23', 'Fiat', 'Strada', 2024, 27400, 'Pickup', 'B', True),
     ('LOC3M34', 'Toyota', 'Hilux', 2024, 35600, 'Pickup', 'C', False),  # em manutenção
+    ('ELE4N56', 'BYD', 'Dolphin', 2025, 3900, 'Hatch', 'B', True),
 ]
+
+# Mecânica de cada veículo: (motorização, câmbio, combustível). Elétrico não tem combustível.
+MECANICA = {
+    'FOZ1A23': ('combustao', 'manual', 'flex'),
+    'IGU2B34': ('combustao', 'manual', 'flex'),
+    'CAT3C45': ('combustao', 'manual', 'flex'),
+    'PRA4D56': ('combustao', 'manual', 'flex'),
+    'BRA5E67': ('combustao', 'automatico', 'flex'),
+    'ARG6F78': ('combustao', 'automatico', 'flex'),
+    'PYC7G89': ('hibrido', 'automatico', 'flex'),
+    'NAI8H90': ('combustao', 'automatico', 'flex'),
+    'PIC9J01': ('combustao', 'automatico', 'flex'),
+    'CAR1K12': ('combustao', 'automatico', 'flex'),
+    'RES2L23': ('combustao', 'manual', 'flex'),
+    'LOC3M34': ('combustao', 'automatico', 'diesel'),
+    'ELE4N56': ('eletrico', 'automatico', None),
+}
 
 # Foto de cada veículo (arquivos que já estão na pasta media/veiculos/)
 FOTOS = {
@@ -67,6 +85,7 @@ FOTOS = {
     'CAR1K12': 'veiculos/compass.png',
     'RES2L23': 'veiculos/strada.png',
     'LOC3M34': 'veiculos/hilux.png',
+    'ELE4N56': 'veiculos/dolphn.png',
 }
 
 # (nome completo, e-mail, base do CPF, telefone, rua, número, bairro, CEP)
@@ -132,10 +151,18 @@ class Command(BaseCommand):
         for placa, marca, modelo, ano, km, cat, cla, disponivel in VEICULOS:
             marca_obj = Marca.objects.get_or_create(nome=marca)[0]
             modelo_obj = ModeloCarro.objects.get_or_create(marca=marca_obj, nome=modelo)[0]
-            veiculos[placa] = Veiculo.objects.get_or_create(
+            motor, cambio, combustivel = MECANICA[placa]
+            veiculo, criado = Veiculo.objects.get_or_create(
                 placa=placa, defaults={
                     'modelo': modelo_obj, 'categoria_classe': combos[(cat, cla)],
-                    'ano': ano, 'quilometragem': km, 'disponivel': disponivel})[0]
+                    'ano': ano, 'quilometragem': km, 'disponivel': disponivel,
+                    'motorizacao': motor, 'cambio': cambio, 'combustivel': combustivel})
+            # Veículos de demonstração criados antes do câmbio/combustível existirem ficaram com o
+            # padrão da migration (manual + flex): recebem a mecânica certa. Escolhas feitas no painel ficam.
+            if not criado and veiculo.cambio == 'manual' and veiculo.combustivel in ('flex', None):
+                veiculo.motorizacao, veiculo.cambio, veiculo.combustivel = motor, cambio, combustivel
+                veiculo.save(update_fields=['motorizacao', 'cambio', 'combustivel'])
+            veiculos[placa] = veiculo
             # Coloca a foto se o veículo ainda não tiver uma (não troca foto já escolhida no painel)
             foto = FOTOS.get(placa)
             veiculo = veiculos[placa]

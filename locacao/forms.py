@@ -28,6 +28,8 @@ class VeiculoForm(forms.ModelForm):
             "ano",
             "quilometragem",
             "motorizacao",
+            "combustivel",
+            "cambio",
             "disponivel",
         ]
         labels = {
@@ -37,6 +39,8 @@ class VeiculoForm(forms.ModelForm):
             "ano": "Ano",
             "quilometragem": "Quilometragem (km)",
             "motorizacao": "Motorização",
+            "combustivel": "Combustível",
+            "cambio": "Câmbio",
             "disponivel": "Status do Veículo",
         }
         widgets = {
@@ -77,6 +81,17 @@ class VeiculoForm(forms.ModelForm):
         # Sem categoria/classe não existe diária, e um carro de locadora precisa de placa
         self.fields["categoria_classe"].required = True
         self.fields["placa"].required = True
+        self.fields["combustivel"].choices = [("", "Selecione o combustível")] + list(Veiculo.Combustivel.choices)
+
+    def clean(self):
+        dados = super().clean()
+        # O combustível só existe para combustão e híbrido; no elétrico ele é apagado
+        if dados.get("motorizacao") in Veiculo.USAM_COMBUSTIVEL:
+            if not dados.get("combustivel"):
+                self.add_error("combustivel", "Escolha o combustível.")
+        else:
+            dados["combustivel"] = None
+        return dados
 
     def clean_placa(self):
         # Aceita "abc-1234", "ABC 1D23" etc. e guarda sempre maiúscula e sem hífen
@@ -232,7 +247,8 @@ class CategoriaClasseForm(forms.ModelForm):
 class ReservaPainelForm(forms.Form):
     """Reserva criada pelo administrador (cliente no balcão, telefone ou WhatsApp).
 
-    As regras do período (datas, veículo livre) ficam em regras.criar_reserva, as mesmas do site.
+    As regras do período (datas, veículo livre) ficam em regras.criar_reserva, as mesmas do site,
+    com as diferenças do balcão explicadas lá (retirada no mesmo dia, mais de um veículo e valor ajustável).
     """
 
     SITUACOES = [
@@ -253,6 +269,11 @@ class ReservaPainelForm(forms.Form):
         label="Devolução", widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
         error_messages={"required": "Informe a data de devolução.", "invalid": "Informe uma data válida."})
     status = forms.ChoiceField(label="Situação", choices=SITUACOES, initial=Reserva.Status.CONFIRMADA)
+    # RN11: o administrador pode ajustar o valor na hora da reserva (vazio = valor calculado)
+    valor_total = forms.DecimalField(
+        label="Valor total (R$)", required=False, min_value=0, max_digits=10, decimal_places=2,
+        widget=forms.NumberInput(attrs={"step": "0.01", "min": "0", "placeholder": "Calculado automaticamente"}),
+        error_messages={"min_value": "O valor não pode ser negativo.", "invalid": "Informe um valor válido."})
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

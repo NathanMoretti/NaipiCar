@@ -4,7 +4,6 @@ from django.urls import reverse
 from contas.models import User
 
 from .fabrica import SENHA, criar_admin, criar_cliente, criar_reserva, criar_veiculo, dia
-from .forms import VeiculoForm
 from .models import Categoria, CategoriaClasse, ClasseCarro, Marca, ModeloCarro, Reserva, Veiculo
 
 Status = Reserva.Status
@@ -78,10 +77,10 @@ class VeiculosPainelTests(TestCase):
             "ano": 2024,
             "quilometragem": 0,
             "disponivel": "True",
+            "motorizacao": "combustao",
+            "combustivel": "flex",
+            "cambio": "manual",
         }
-        if "motorizacao" in VeiculoForm.base_fields:
-            escolhas = VeiculoForm.base_fields["motorizacao"].choices
-            dados["motorizacao"] = next(valor for valor, _ in escolhas if valor)
         dados.update(extra)
         return dados
 

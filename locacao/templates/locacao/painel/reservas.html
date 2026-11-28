@@ -183,6 +183,12 @@
                     <div class="dica">Deixe "Em análise" se ainda falta o pagamento do sinal.</div>
                 </div>
                 <div class="inteira">
+                    <label class="rotulo" for="{{ form_reserva.valor_total.id_for_label }}">{{ form_reserva.valor_total.label }}</label>
+                    {{ form_reserva.valor_total }}
+                    {% for e in form_reserva.valor_total.errors %}<div class="erro-campo">{{ e }}</div>{% endfor %}
+                    <div class="dica">Já vem com o valor calculado (diárias × diária). Altere só se combinar outro valor com o cliente.</div>
+                </div>
+                <div class="inteira">
                     <div class="resumo" aria-live="polite">
                         <span id="n-dias">Escolha o veículo e as datas</span>
                         <strong id="n-total">R$ 0,00</strong>

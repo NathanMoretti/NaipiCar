@@ -53,6 +53,26 @@ class NovaReservaPeloPainelTests(TestCase):
         self.assertEqual(resposta.status_code, 200)
         self.assertFalse(Reserva.objects.exists())
 
+    def test_rn11_admin_pode_ajustar_o_valor(self):
+        resposta = self.client.post(self.url, self.dados(valor_total="400.00"), follow=True)  # calculado: 450
+        self.assertEqual(Reserva.objects.get().valor_total, Decimal("400.00"))
+        self.assertContains(resposta, "valor ajustado")
+
+    def test_rn11_valor_vazio_usa_o_calculado_e_negativo_e_recusado(self):
+        self.client.post(self.url, self.dados(valor_total=""))
+        self.assertEqual(Reserva.objects.get().valor_total, Decimal("450.00"))
+        Reserva.objects.all().delete()
+        resposta = self.client.post(self.url, self.dados(valor_total="-1"))
+        self.assertIn("valor_total", resposta.context["form_reserva"].errors)
+        self.assertFalse(Reserva.objects.exists())
+
+    def test_no_balcao_pode_retirar_hoje_e_reservar_mais_de_um_veiculo(self):
+        # RN06 e RN07 são do site: no balcão o cliente está presente / fala direto com a locadora
+        outro_veiculo = criar_veiculo(placa="XYZ9A87", modelo="Renegade")
+        self.client.post(self.url, self.dados())  # retirada hoje
+        self.client.post(self.url, self.dados(veiculo=outro_veiculo.pk))
+        self.assertEqual(Reserva.objects.filter(cliente=self.cliente).count(), 2)
+
     def test_segue_as_mesmas_regras_do_site(self):
         criar_reserva(self.veiculo, self.cliente, dia(1), dia(2), status=Status.CONFIRMADA)
         casos = {

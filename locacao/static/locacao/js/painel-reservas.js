@@ -60,22 +60,38 @@
     var $ = Painel.$, reais = Painel.reais;
     var cliente = $("id_cliente"), veiculo = $("id_veiculo");
     var retirada = $("id_data_retirada"), devolucao = $("id_data_devolucao");
+    var valor = $("id_valor_total");
 
-    // Prévia do valor: o valor de verdade é calculado no servidor ao salvar
-    function atualizarResumo() {
+    // Valor calculado: diárias × diária do veículo (null enquanto faltar veículo ou datas válidas)
+    function calcular() {
         var diaria = diarias[veiculo.value];
         var d1 = retirada.value && new Date(retirada.value + "T00:00:00");
         var d2 = devolucao.value && new Date(devolucao.value + "T00:00:00");
         var dias = d1 && d2 ? Math.round((d2 - d1) / 86400000) : 0;
-        if (!diaria || dias <= 0) {
-            $("n-dias").textContent = dias < 0 || (d1 && d2 && dias === 0)
+        return { diaria: diaria, dias: dias, datas: !!(d1 && d2), total: diaria && dias > 0 ? dias * diaria : null };
+    }
+
+    // Prévia do valor. O campo "Valor total" acompanha o cálculo até o administrador digitar
+    // outro valor (RN11); o servidor confere tudo ao salvar.
+    function atualizarResumo() {
+        var c = calcular();
+        if (!valor.dataset.editado) valor.value = c.total === null ? "" : c.total.toFixed(2);
+        if (c.total === null) {
+            $("n-dias").textContent = c.dias < 0 || (c.datas && c.dias === 0)
                 ? "A devolução deve ser depois da retirada" : "Escolha o veículo e as datas";
             $("n-total").textContent = reais(0);
             return;
         }
-        $("n-dias").textContent = dias + " diária" + (dias > 1 ? "s" : "") + " × " + reais(diaria);
-        $("n-total").textContent = reais(dias * diaria);
+        var ajustado = valor.dataset.editado && valor.value !== "" && Number(valor.value) !== c.total;
+        $("n-dias").textContent = c.dias + " diária" + (c.dias > 1 ? "s" : "") + " × " + reais(c.diaria)
+            + (ajustado ? " · valor ajustado (calculado: " + reais(c.total) + ")" : "");
+        $("n-total").textContent = reais(ajustado ? Number(valor.value) : c.total);
     }
+
+    valor.addEventListener("input", function () {
+        valor.dataset.editado = valor.value !== "" ? "1" : "";
+        atualizarResumo();
+    });
 
     // Filtro da lista de clientes (nome, CPF ou e-mail)
     $("n-busca").addEventListener("input", function () {
@@ -97,6 +113,9 @@
     $("btn-nova").addEventListener("click", function () { modal.showModal(); });
     Painel.ligarModal(modal, ["n-fechar", "n-cancelar"]);
 
+    // Voltando do servidor com erro: um valor diferente do calculado foi digitado pelo administrador
+    var inicial = calcular();
+    if (valor.value !== "" && (inicial.total === null || Number(valor.value) !== inicial.total)) valor.dataset.editado = "1";
     atualizarResumo();
     Painel.abrirSeTemErro(modal);
 })();
