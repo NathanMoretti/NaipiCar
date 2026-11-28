@@ -41,7 +41,8 @@ def criar_veiculo(placa="ABC1D23", diaria="150.00", disponivel=True, marca="Jeep
         categoria=categoria_obj, classe=classe_obj, defaults={"daily_rate": Decimal(diaria)}
     )
     return Veiculo.objects.create(
-        modelo=modelo_obj, categoria_classe=combinacao, ano=ano, placa=placa, disponivel=disponivel
+        modelo=modelo_obj, categoria_classe=combinacao, ano=ano, placa=placa, disponivel=disponivel,
+        combustivel=Veiculo.Combustivel.FLEX,  # o padrão é combustão, que precisa de combustível
     )
 
 

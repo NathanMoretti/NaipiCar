@@ -68,6 +68,8 @@
                         data-ano="{{ v.ano }}"
                         data-km="{{ v.quilometragem }}"
                         data-motor="{{ v.motorizacao }}"
+                        data-cambio="{{ v.cambio }}"
+                        data-combustivel="{{ v.combustivel|default:'' }}"
                         data-disponivel="{{ v.disponivel }}"
                         data-img="{% if v.imagem %}{{ v.imagem.url }}{% endif %}"
                         data-editar-url="{% url 'painel_veiculo_editar' v.id %}">
@@ -174,6 +176,16 @@
                     <label class="rotulo" for="{{ form.motorizacao.id_for_label }}">Motorização</label>
                     {{ form.motorizacao }}
                     {% for e in form.motorizacao.errors %}<div class="erro-campo">{{ e }}</div>{% endfor %}
+                </div>
+                <div id="v-campo-combustivel">
+                    <label class="rotulo" for="{{ form.combustivel.id_for_label }}">Combustível</label>
+                    {{ form.combustivel }}
+                    {% for e in form.combustivel.errors %}<div class="erro-campo">{{ e }}</div>{% endfor %}
+                </div>
+                <div>
+                    <label class="rotulo" for="{{ form.cambio.id_for_label }}">Câmbio</label>
+                    {{ form.cambio }}
+                    {% for e in form.cambio.errors %}<div class="erro-campo">{{ e }}</div>{% endfor %}
                 </div>
                 <div>
                     <label class="rotulo" for="{{ form.quilometragem.id_for_label }}">Quilometragem (km)</label>

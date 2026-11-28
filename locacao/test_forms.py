@@ -1,8 +1,10 @@
+from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.utils import timezone
 
 from .fabrica import criar_veiculo
 from .forms import VeiculoForm
+from .models import Veiculo
 
 
 def dados_veiculo(base, **extra):
@@ -14,10 +16,10 @@ def dados_veiculo(base, **extra):
         "ano": 2023,
         "quilometragem": 0,
         "disponivel": "True",
+        "motorizacao": "combustao",
+        "combustivel": "flex",
+        "cambio": "manual",
     }
-    if "motorizacao" in VeiculoForm.base_fields:  # só existe se o modelo tiver o campo
-        escolhas = VeiculoForm.base_fields["motorizacao"].choices
-        dados["motorizacao"] = next(valor for valor, _ in escolhas if valor)
     dados.update(extra)
     return dados
 
@@ -76,3 +78,31 @@ class OutrasValidacoesTests(TestCase):
 
     def test_categoria_e_obrigatoria(self):
         self.assertIn("categoria_classe", self.formulario(categoria_classe="").errors)
+
+
+class CambioECombustivelTests(TestCase):
+    def setUp(self):
+        self.base = criar_veiculo()
+
+    def form(self, **extra):
+        return VeiculoForm(data=dados_veiculo(self.base, **extra))
+
+    def test_combustao_e_hibrido_exigem_combustivel(self):
+        for motor in ("combustao", "hibrido"):
+            with self.subTest(motor=motor):
+                form = self.form(motorizacao=motor, combustivel="")
+                self.assertFalse(form.is_valid())
+                self.assertIn("combustivel", form.errors)
+
+    def test_eletrico_apaga_o_combustivel(self):
+        form = self.form(motorizacao="eletrico", combustivel="flex", cambio="automatico")
+        self.assertTrue(form.is_valid(), form.errors)
+        veiculo = form.save()
+        self.assertIsNone(veiculo.combustivel)
+        self.assertEqual(veiculo.cambio, "automatico")
+
+    def test_banco_recusa_combustivel_incoerente(self):
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Veiculo.objects.filter(pk=self.base.pk).update(combustivel=None)  # combustão sem combustível
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Veiculo.objects.filter(pk=self.base.pk).update(motorizacao="eletrico")  # elétrico com combustível

@@ -23,6 +23,9 @@
         el("m-categoria").textContent = d.categoria;
         el("m-ano").textContent = d.ano;
         el("m-motor").textContent = d.motor;
+        el("m-cambio").textContent = d.cambio;
+        el("m-combustivel").textContent = d.combustivel;
+        el("m-linha-combustivel").hidden = !d.combustivel;  // elétrico não tem combustível
         el("m-assentos").textContent = d.assentos;
         el("m-malas").textContent = d.malas;
         el("m-diaria").textContent = reais(diaria);

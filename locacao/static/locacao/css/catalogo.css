@@ -33,3 +33,4 @@ body.nc-modal-aberto { overflow: hidden; }
 .nc-aviso { padding: 14px; border-radius: 8px; background: #fff3c4; color: #7a5d00; font-size: .9rem; }
 .nc-modal-rodape { display: flex; justify-content: flex-end; gap: 12px; padding: 16px 32px; border-top: 1px solid var(--borda); background: #fff; }
 @media (max-width: 560px) { .nc-info, .nc-datas { grid-template-columns: 1fr; } .nc-modal-topo, .nc-modal-corpo, .nc-modal-rodape { padding-left: 20px; padding-right: 20px; } }
+.nc-nota-datas { font-size: .75rem; color: var(--suave, #6c757d); margin: 6px 0 0; }

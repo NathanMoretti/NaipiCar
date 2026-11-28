@@ -11,7 +11,7 @@ from django.utils import timezone
 
 from .apoio import destino_seguro, paginar
 from .models import Categoria, Marca, Reserva, Veiculo
-from .regras import ReservaInvalida, criar_reserva
+from .regras import ReservaInvalida, criar_reserva, primeira_retirada_pelo_site
 
 Status = Reserva.Status
 
@@ -36,6 +36,9 @@ def _opcoes_busca():
         ).order_by("nome"),
         "marcas": Marca.objects.filter(id__in=disponiveis.values("modelo__marca_id")).order_by("nome"),
         "motorizacoes": motorizacoes,
+        "cambios": Veiculo.Cambio.choices,
+        # RN06: pelo site, a retirada é a partir desta data (usada como mínimo nos campos de data)
+        "data_minima": primeira_retirada_pelo_site().isoformat(),
     }
 
 
@@ -90,6 +93,7 @@ def veiculos(request):
     categoria = get.get("categoria", "")
     marca = get.get("marca", "")
     motorizacao = get.get("motorizacao", "")
+    cambio = get.get("cambio", "")
     assentos = _inteiro(get.get("assentos"))
     malas = _inteiro(get.get("malas"))
     q = get.get("q", "").strip()
@@ -108,6 +112,8 @@ def veiculos(request):
         lista = lista.filter(modelo__marca_id=marca)
     if motorizacao in dict(opcoes["motorizacoes"]):
         lista = lista.filter(motorizacao=motorizacao)
+    if cambio in Veiculo.Cambio.values:
+        lista = lista.filter(cambio=cambio)
     if assentos:
         lista = lista.filter(modelo__assentos__gte=assentos)
     if malas:
@@ -133,7 +139,7 @@ def veiculos(request):
     paginacao = paginar(request, lista, 9)
     pagina = paginacao["pagina"]
 
-    avancados = [bool(marca), bool(motorizacao), bool(assentos), bool(malas), preco_max is not None,
+    avancados = [bool(marca), bool(motorizacao), cambio in Veiculo.Cambio.values, bool(assentos), bool(malas), preco_max is not None,
                  bool(q), ordem in ORDENACOES and ordem != "nome", incluir_indisponiveis]
 
     return render(request, "locacao/veiculos.html", {
@@ -146,6 +152,7 @@ def veiculos(request):
             "categoria": categoria,
             "marca": marca,
             "motorizacao": motorizacao,
+            "cambio": cambio if cambio in Veiculo.Cambio.values else "",
             "assentos": str(assentos or ""),
             "malas": str(malas or ""),
             "preco_max": get.get("preco_max", "") if preco_max is not None else "",

@@ -6,14 +6,14 @@
                 <label for="retirada">Retirada</label>
                 <div class="nc-campo">
                     <i class="bi bi-calendar3"></i>
-                    <input type="date" id="retirada" name="retirada" value="{{ filtro.retirada }}" min="{% now 'Y-m-d' %}">
+                    <input type="date" id="retirada" name="retirada" value="{{ filtro.retirada }}" min="{{ data_minima }}">
                 </div>
             </div>
             <div>
                 <label for="devolucao">Devolução</label>
                 <div class="nc-campo">
                     <i class="bi bi-calendar3"></i>
-                    <input type="date" id="devolucao" name="devolucao" value="{{ filtro.devolucao }}" min="{% now 'Y-m-d' %}">
+                    <input type="date" id="devolucao" name="devolucao" value="{{ filtro.devolucao }}" min="{{ data_minima }}">
                 </div>
             </div>
             <div>
@@ -65,6 +65,16 @@
                     </div>
                 </div>
                 {% endif %}
+                <div>
+                    <label for="cambio">Câmbio</label>
+                    <div class="nc-campo">
+                        <i class="bi bi-gear"></i>
+                        <select id="cambio" name="cambio">
+                            <option value="">Qualquer</option>
+                            {% for valor, rotulo in cambios %}<option value="{{ valor }}" {% if filtro.cambio == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+                        </select>
+                    </div>
+                </div>
                 <div>
                     <label for="assentos">Assentos (mínimo)</label>
                     <div class="nc-campo">

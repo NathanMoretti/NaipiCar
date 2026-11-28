@@ -159,7 +159,7 @@ class RegrasTests(TestCase):
             daily_rate=100)
         v = Veiculo.objects.create(
             modelo=ModeloCarro.objects.create(marca=Marca.objects.create(nome='Fiat'), nome='Argo'),
-            categoria_classe=cc, ano=2024, placa='ABC1D23')
+            categoria_classe=cc, ano=2024, placa='ABC1D23', combustivel='flex')
         r = Reserva.objects.create(cliente=u, veiculo=v, data_retirada='2026-12-01',
                                    data_devolucao='2026-12-03', valor_total=200)
         self.assertIn('Ana Lima', str(r))

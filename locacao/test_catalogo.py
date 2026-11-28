@@ -155,3 +155,16 @@ class FiltrosDoCatalogoTests(TestCase):
         nomes = [c.nome for c in self.buscar().context["todas_categorias"]]
         self.assertNotIn("Esportivo", nomes)
         self.assertEqual(sorted(nomes), ["Hatch", "SUV", "Van"])
+
+
+class FiltroCambioTests(TestCase):
+    def test_filtra_por_cambio_e_mostra_nos_detalhes(self):
+        manual = criar_veiculo(placa="AAA1A11", modelo="Argo")
+        automatico = criar_veiculo(placa="BBB2B22", modelo="Corolla", marca="Toyota")
+        automatico.cambio = "automatico"
+        automatico.save()
+        resposta = self.client.get(reverse("veiculos"), {"cambio": "automatico"})
+        self.assertEqual([v.id for v in resposta.context["veiculos"]], [automatico.id])
+        self.assertContains(resposta, 'data-cambio="Automático"')
+        self.assertContains(resposta, 'data-combustivel="Flex"')
+        self.assertNotIn(manual, resposta.context["veiculos"])

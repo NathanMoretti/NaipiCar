@@ -97,20 +97,23 @@ def reservas_painel(request):
 @somente_admin
 @require_POST
 def reserva_nova(request):
-    """Reserva criada pelo administrador (cliente no balcão). Segue as mesmas regras do site."""
+    """Reserva criada pelo administrador (cliente no balcão). Regras em regras.criar_reserva."""
     form = ReservaPainelForm(request.POST)
     if form.is_valid():
         d = form.cleaned_data
         try:
             reserva = criar_reserva(
-                d["veiculo"].id, d["cliente"], d["data_retirada"], d["data_devolucao"], status=d["status"])
+                d["veiculo"].id, d["cliente"], d["data_retirada"], d["data_devolucao"], status=d["status"],
+                no_balcao=True, valor_total=d["valor_total"])
         except ReservaInvalida as erro:
             form.add_error(None, str(erro))
         else:
+            calculado = (reserva.data_devolucao - reserva.data_retirada).days * reserva.veiculo.diaria
+            ajuste = "" if reserva.valor_total == calculado else f" (valor ajustado; o calculado era {reais(calculado)})"
             messages.success(
                 request,
                 f"Reserva RES-{reserva.id:04d} criada para {reserva.nome_cliente}: "
-                f"{reserva.veiculo.modelo}, {reais(reserva.valor_total)}.",
+                f"{reserva.veiculo.modelo}, {reais(reserva.valor_total)}{ajuste}.",
             )
             return redirect("painel_reservas")
     return render(request, "locacao/painel/reservas.html", _contexto_reservas(request, form))

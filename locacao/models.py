@@ -61,10 +61,26 @@ class Veiculo(models.Model):
         HIBRIDO = "hibrido", "Híbrido"
         ELETRICO = "eletrico", "Elétrico"
 
+    class Cambio(models.TextChoices):
+        MANUAL = "manual", "Manual"
+        AUTOMATICO = "automatico", "Automático"
+
+    class Combustivel(models.TextChoices):
+        FLEX = "flex", "Flex"
+        GASOLINA = "gasolina", "Gasolina"
+        ETANOL = "etanol", "Etanol"
+        DIESEL = "diesel", "Diesel"
+
+    # Motorizações que usam combustível (o elétrico não tem tipo de combustível)
+    USAM_COMBUSTIVEL = (Motorizacao.COMBUSTAO, Motorizacao.HIBRIDO)
+
     modelo = models.ForeignKey(ModeloCarro, on_delete=models.PROTECT)
     categoria_classe = models.ForeignKey(CategoriaClasse, on_delete=models.PROTECT, null=True, blank=True)
     ano = models.IntegerField()
     motorizacao = models.CharField(max_length=20, choices=Motorizacao.choices, default=Motorizacao.COMBUSTAO)
+    cambio = models.CharField(max_length=20, choices=Cambio.choices, default=Cambio.MANUAL)
+    # Só para combustão e híbrido; fica vazio no elétrico
+    combustivel = models.CharField(max_length=20, choices=Combustivel.choices, null=True, blank=True)
     disponivel = models.BooleanField(default=True)
 
     placa = models.CharField(max_length=10, unique=True, null=True, blank=True)
@@ -74,6 +90,11 @@ class Veiculo(models.Model):
     class Meta:
         constraints = [
             models.CheckConstraint(condition=Q(quilometragem__gte=0), name="quilometragem_nao_negativa"),
+            # Elétrico não tem combustível; combustão e híbrido precisam ter
+            models.CheckConstraint(
+                condition=(Q(motorizacao="eletrico", combustivel__isnull=True)
+                           | (~Q(motorizacao="eletrico") & Q(combustivel__isnull=False))),
+                name="combustivel_conforme_motorizacao"),
         ]
 
     @property

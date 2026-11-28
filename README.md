@@ -23,8 +23,8 @@ O NaipiCar propõe um ambiente digital para:
 |---|---|---|
 | RF01 | Cadastro de cliente (nome, CPF, e-mail, telefone, endereço, senha forte e aceite dos termos) | Pronto |
 | RF02 | Login com e-mail e senha; administrador vai para o painel e cliente para o catálogo | Pronto |
-| RF03 | Catálogo de veículos com foto, modelo, ano, categoria, assentos, malas, motorização e diária | Pronto |
-| RF04 | Busca por período livre, categoria, marca, motorização, assentos, malas, diária máxima e texto, com ordenação e paginação | Pronto |
+| RF03 | Catálogo de veículos com foto, modelo, ano, categoria, assentos, malas, motorização, combustível, câmbio e diária | Pronto |
+| RF04 | Busca por período livre, categoria, marca, motorização, câmbio, assentos, malas, diária máxima e texto, com ordenação e paginação | Pronto |
 | RF05 | Cadastro, edição e exclusão de veículos no painel, com validação de placa | Pronto |
 | RF06 | Dashboard com período e categoria à escolha: receita, reservas, ticket médio, ocupação e cancelamentos (com comparação com o período anterior), gráficos, desempenho por categoria, rankings, radar do dia e agenda dos próximos 7 dias. O administrador escolhe quais blocos aparecer | Pronto |
 | RF07 / RF08 | Gestão de reservas pelo administrador (busca, filtros e alteração de situação) | Pronto |
@@ -38,6 +38,14 @@ O NaipiCar propõe um ambiente digital para:
 | — | Usuários cadastrados pelo administrador: a conta nasce sem senha e a pessoa recebe um link por e-mail para criar a própria | Pronto |
 
 O valor total da reserva é calculado automaticamente (número de diárias × diária da categoria/classe do veículo).
+
+Regras da reserva (todas em `locacao/regras.py`):
+
+- O veículo não pode ter outra reserva não cancelada no período, e a devolução precisa ser depois da retirada.
+- **Pelo site**, a retirada é marcada com pelo menos 1 dia de antecedência, e cada cliente pode ter **uma reserva em andamento por vez**. Para mais de um veículo, o cliente fala com a locadora.
+- **No balcão** (reserva criada pelo administrador), a retirada pode ser no mesmo dia, o cliente pode ter mais de uma reserva e o administrador pode **ajustar o valor total**.
+- O cliente cancela a própria reserva até a data de retirada.
+- O combustível só existe para veículos a combustão e híbridos; o elétrico não tem.
 
 Na página inicial, cada categoria aparece sozinha assim que tem pelo menos um veículo **disponível** cadastrado (com a foto do carro mais recente que tiver imagem).
 

@@ -34,6 +34,8 @@
                     data-assentos="{{ veiculo.modelo.assentos }} lugares"
                     data-malas="{{ veiculo.modelo.malas }} mala{{ veiculo.modelo.malas|pluralize }}"
                     data-motor="{{ veiculo.get_motorizacao_display }}"
+                    data-cambio="{{ veiculo.get_cambio_display }}"
+                    data-combustivel="{{ veiculo.get_combustivel_display|default:'' }}"
                     data-diaria="{{ veiculo.diaria|unlocalize }}"
                     data-img="{% if veiculo.imagem %}{{ veiculo.imagem.url }}{% endif %}"
                     data-disponivel="{% if veiculo.disponivel %}1{% endif %}"
@@ -44,6 +46,7 @@
                         <span><i class="bi bi-person"></i>{{ veiculo.modelo.assentos }} lugares</span>
                         <span><i class="bi bi-suitcase2"></i>{{ veiculo.modelo.malas }} mala{{ veiculo.modelo.malas|pluralize }}</span>
                         <span><i class="bi bi-fuel-pump"></i>{{ veiculo.get_motorizacao_display }}</span>
+                        <span><i class="bi bi-gear"></i>{{ veiculo.get_cambio_display }}</span>
                     </div>
                     <div class="nc-foto">
                         {% if veiculo.imagem %}
@@ -104,6 +107,8 @@
                 <div><dt>Categoria</dt><dd id="m-categoria"></dd></div>
                 <div><dt>Ano</dt><dd id="m-ano"></dd></div>
                 <div><dt>Motorização</dt><dd id="m-motor"></dd></div>
+                <div id="m-linha-combustivel"><dt>Combustível</dt><dd id="m-combustivel"></dd></div>
+                <div><dt>Câmbio</dt><dd id="m-cambio"></dd></div>
                 <div><dt>Assentos</dt><dd id="m-assentos"></dd></div>
                 <div><dt>Malas</dt><dd id="m-malas"></dd></div>
                 <div><dt>Diária</dt><dd class="destaque" id="m-diaria"></dd></div>
@@ -120,13 +125,14 @@
                     <div class="nc-datas">
                         <div>
                             <label for="m-retirada">Data de retirada</label>
-                            <input type="date" id="m-retirada" name="data_retirada" value="{{ filtro.retirada }}" min="{% now 'Y-m-d' %}" required>
+                            <input type="date" id="m-retirada" name="data_retirada" value="{{ filtro.retirada }}" min="{{ data_minima }}" required>
                         </div>
                         <div>
                             <label for="m-devolucao">Data de devolução</label>
-                            <input type="date" id="m-devolucao" name="data_devolucao" value="{{ filtro.devolucao }}" min="{% now 'Y-m-d' %}" required>
+                            <input type="date" id="m-devolucao" name="data_devolucao" value="{{ filtro.devolucao }}" min="{{ data_minima }}" required>
                         </div>
                     </div>
+                    <p class="nc-nota-datas">Pelo site, a retirada é a partir de amanhã. Para retirar hoje, fale com a locadora.</p>
                     <div class="nc-total" id="m-total" aria-live="polite">Escolha as datas para ver o valor total.</div>
                 {% else %}
                     <div class="nc-aviso"><i class="bi bi-info-circle"></i> Para reservar, entre na sua conta ou crie uma. Leva menos de um minuto.</div>

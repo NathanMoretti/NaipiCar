@@ -12,6 +12,11 @@
         $("v-diaria").value = reais(diarias[id] || 0);
     }
 
+    // Combustível só existe para combustão e híbrido; no elétrico o campo some (e é apagado ao salvar)
+    function atualizarCombustivel() {
+        $("v-campo-combustivel").hidden = $("id_motorizacao").value === "eletrico";
+    }
+
     function mostrarPrevia(url) {
         var img = $("v-previa");
         if (url) { img.src = url; img.hidden = false; $("v-zona-texto").hidden = true; }
@@ -30,10 +35,13 @@
         ["id_modelo", "id_placa", "id_categoria_classe", "id_ano"].forEach(function (id) { $(id).value = ""; });
         $("id_quilometragem").value = 0;
         $("id_motorizacao").selectedIndex = 0;
+        $("id_combustivel").value = "flex";
+        $("id_cambio").value = "manual";
         $("id_disponivel").value = "True";
         $("id_imagem").value = "";
         mostrarPrevia("");
         atualizarDiaria();
+        atualizarCombustivel();
         modal.showModal();
     }
 
@@ -49,10 +57,13 @@
         $("id_ano").value = d.ano;
         $("id_quilometragem").value = d.km;
         $("id_motorizacao").value = d.motor;
+        $("id_combustivel").value = d.combustivel;
+        $("id_cambio").value = d.cambio;
         $("id_disponivel").value = d.disponivel;
         $("id_imagem").value = "";
         mostrarPrevia(d.img);
         atualizarDiaria();
+        atualizarCombustivel();
         modal.showModal();
     }
 
@@ -67,6 +78,7 @@
     Painel.ligarModal(modal, ["v-fechar", "v-cancelar"]);
 
     $("id_categoria_classe").addEventListener("change", atualizarDiaria);
+    $("id_motorizacao").addEventListener("change", atualizarCombustivel);
 
     // Foto: pré-visualização, arrastar e soltar
     var zona = $("zona"), arquivo = $("id_imagem");
@@ -93,5 +105,6 @@
     Painel.enviarAoMudar(["f-categoria", "f-status"]);
 
     atualizarDiaria();
+    atualizarCombustivel();
     Painel.abrirSeTemErro(modal);
 })();
