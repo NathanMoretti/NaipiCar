@@ -25,17 +25,17 @@ O NaipiCar propõe um ambiente digital para:
 | RF02 | Login com e-mail e senha; administrador vai para o painel e cliente para o catálogo | Pronto |
 | RF03 | Catálogo de veículos com foto, modelo, ano, categoria, assentos, malas, motorização, combustível, câmbio e diária | Pronto |
 | RF04 | Busca por período livre, categoria, marca, motorização, câmbio, assentos, malas, diária máxima e texto, com ordenação e paginação | Pronto |
-| RF05 | Cadastro, edição e exclusão de veículos no painel, com validação de placa | Pronto |
+| RF05 | Cadastro, edição e exclusão de veículos no painel (com câmbio, motorização e combustível), com validação de placa | Pronto |
 | RF06 | Dashboard com período e categoria à escolha: receita, reservas, ticket médio, ocupação e cancelamentos (com comparação com o período anterior), gráficos, desempenho por categoria, rankings, radar do dia e agenda dos próximos 7 dias. O administrador escolhe quais blocos aparecer | Pronto |
 | RF07 / RF08 | Gestão de reservas pelo administrador (busca, filtros e alteração de situação) | Pronto |
 | RF09 | "Minhas reservas" do cliente, com histórico, valor e situação | Pronto |
 | RF10 | Cancelamento da reserva pelo cliente (antes da retirada) | Pronto |
 | RF11 | Edição de perfil (foto, dados, endereço e troca de senha com a senha atual) | Pronto |
-| — | Recuperação de senha por e-mail | Pronto |
-| — | Usuários no painel (busca, situação e perfil da conta) | Pronto |
-| — | Cadastros no painel (marcas, modelos, categorias, classes e diárias) | Pronto |
-| — | Reservas criadas pelo administrador (cliente no balcão, telefone ou WhatsApp), com as mesmas regras do site e prévia do valor | Pronto |
-| — | Usuários cadastrados pelo administrador: a conta nasce sem senha e a pessoa recebe um link por e-mail para criar a própria | Pronto |
+| RF12 | Recuperação de senha por e-mail | Pronto |
+| RF13 | Usuários no painel (busca, situação e perfil da conta) | Pronto |
+| RF14 | Usuários cadastrados pelo administrador: a conta nasce sem senha e a pessoa recebe um link por e-mail para criar a própria | Pronto |
+| RF15 | Reservas criadas pelo administrador (cliente no balcão, telefone ou WhatsApp), com prévia e ajuste do valor | Pronto |
+| RF16 | Cadastros no painel (marcas, modelos, categorias, classes e diárias) | Pronto |
 
 O valor total da reserva é calculado automaticamente (número de diárias × diária da categoria/classe do veículo).
 
@@ -64,8 +64,7 @@ Na página inicial, cada categoria aparece sozinha assim que tem pelo menos um v
 ### Pré-requisitos
 
 - [Git](https://git-scm.com/)
-- [Python 3.12 ou superior](https://www.python.org/downloads/). No Windows, marque **Add python.exe to PATH** na instalação.
-  No Linux sem permissão de administrador, o `setup.sh` baixa o Python necessário sozinho.
+- [Python 3.10 ou superior](https://www.python.org/downloads/) (recomendado: 3.12). No Windows, marque **Add python.exe to PATH** na instalação.
 
 Primeiro, em qualquer sistema, baixe o projeto:
 
@@ -103,10 +102,13 @@ python manage.py migrate
 # 5. Importar marcas e modelos de carros
 python manage.py importar_carros
 
-# 6. Criar o usuário administrador
+# 6. (Opcional) Carregar dados de demonstração: categorias, diárias, veículos com foto, clientes e reservas
+python manage.py popular_dados
+
+# 7. Criar o usuário administrador
 python manage.py createsuperuser
 
-# 7. Iniciar o servidor
+# 8. Iniciar o servidor
 python manage.py runserver
 ```
 
@@ -145,10 +147,13 @@ python manage.py migrate
 # 5. Importar marcas e modelos de carros
 python manage.py importar_carros
 
-# 6. Criar o usuário administrador
+# 6. (Opcional) Carregar dados de demonstração
+python manage.py popular_dados
+
+# 7. Criar o usuário administrador
 python manage.py createsuperuser
 
-# 7. Iniciar o servidor
+# 8. Iniciar o servidor
 python manage.py runserver
 ```
 
@@ -157,6 +162,7 @@ python manage.py runserver
 O script não cria o administrador, porque pede dados na tela. Rode, com o ambiente virtual ativo:
 
 ```bash
+python manage.py popular_dados      # opcional: dados de demonstração
 python manage.py createsuperuser
 python manage.py runserver
 ```
@@ -167,7 +173,7 @@ python manage.py runserver
 
 **`ensurepip is not available` ao criar o ambiente virtual (Ubuntu/Debian):** falta o pacote `python3-venv`: `sudo apt install python3-venv`.
 
-**Versão do Python menor que 3.10:** o Django 5.2 exige Python 3.10 ou superior. Sem `sudo`, dá para usar o [uv](https://docs.astral.sh/uv/) para baixar um Python novo:
+**Versão do Python menor que 3.10:** o Django 5.2 exige Python 3.10 ou superior. No Linux sem `sudo`, dá para usar o [uv](https://docs.astral.sh/uv/) para baixar um Python novo:
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -175,6 +181,36 @@ uv venv --python 3.12 venv
 source venv/bin/activate
 uv pip install -r requirements.txt
 ```
+
+**MySQL: `Access denied for user ...`:** a senha ou o usuário do `.env` (`DB_USER`, `DB_PASSWORD`) não conferem com os do MySQL. Teste o login com `mysql -u <usuario> -p`. Se a mensagem citar um usuário diferente do que está no `.env`, o arquivo não está sendo lido (veja o próximo item).
+
+**Windows: o `.env` parece ser ignorado:** o Bloco de Notas costuma salvar como `.env.txt`. Confira com `Get-ChildItem -Force .env*` e, se for o caso, renomeie: `Rename-Item .env.txt .env`. O `.env` precisa ficar na mesma pasta do `manage.py`.
+
+**MySQL 8: `'cryptography' package is required`:** instale as dependências do MySQL de novo: `python -m pip install -r requirements-mysql.txt`.
+
+**`Unknown column ...` ou `no such column ...` depois de atualizar o projeto:** faltou aplicar as migrações: `python manage.py migrate`.
+
+### Atualizando o projeto
+
+Para baixar as novidades de quem já tem o projeto, com o ambiente virtual ativo:
+
+```bash
+git pull
+python -m pip install -r requirements.txt      # e requirements-mysql.txt, se usar MySQL
+python manage.py migrate
+```
+
+Se o `runserver` estiver aberto, pare (`Ctrl+C`) e rode de novo. O `popular_dados` pode ser rodado de novo sem duplicar nada.
+
+**Se o `git pull` disser que os históricos "divergiram" (*diverged*):** o histórico do repositório foi reorganizado em 28/11/2026, e cópias baixadas antes disso precisam ser alinhadas uma vez. Salve antes qualquer alteração sua que ainda não foi enviada e rode:
+
+```bash
+git fetch origin
+git checkout main
+git reset --hard origin/main
+```
+
+O `.env`, o `db.sqlite3`, a pasta `venv` e as fotos que você enviou pelo painel não são apagados.
 
 ### Endereços
 
@@ -189,9 +225,11 @@ uv pip install -r requirements.txt
 
 ### Primeiros passos no sistema
 
+Com o `popular_dados`, o sistema já vem com veículos, diárias e reservas de exemplo, e os clientes de demonstração entram com a senha `Senha@123` (por exemplo, `mariana.sousa@email.com`). Sem ele, faça a configuração inicial:
+
 1. Entre com o administrador criado. Você cai no **Dashboard** do painel.
 2. Em **Cadastros**, confira as marcas e modelos importados e cadastre as **categorias**, as **classes** e a **diária de cada combinação** (aba Diárias).
-3. Em **Veículos**, cadastre os carros com foto, placa, ano e categoria.
+3. Em **Veículos**, cadastre os carros com foto, placa, ano, categoria, motorização, combustível e câmbio.
 4. Crie uma conta de cliente em `/cadastro/` e faça uma reserva pelo catálogo.
 5. Volte ao painel, em **Reservas**, para confirmar a reserva.
 
@@ -265,7 +303,7 @@ Em desenvolvimento, os e-mails (como o link de recuperação de senha) aparecem 
 python manage.py test
 ```
 
-Os testes cobrem as regras de reserva (período ocupado, datas, cancelamento, pedidos simultâneos), a proteção do histórico de reservas, os filtros do catálogo, as categorias da página inicial, os cálculos do dashboard, a validação de placa, as permissões do painel, os bloqueios de exclusão, a recuperação de senha, a edição de perfil e as reservas e usuários criados pelo administrador. Eles usam um banco temporário e não alteram os seus dados. O teste de pedidos simultâneos só roda com MySQL (no SQLite ele aparece como *skipped*).
+São 175 testes, que passam tanto no SQLite quanto no MySQL. Eles cobrem as regras de reserva (período ocupado, datas, cancelamento, pedidos simultâneos), a proteção do histórico de reservas, os filtros do catálogo, as categorias da página inicial, os cálculos do dashboard, a validação de placa, as permissões do painel, os bloqueios de exclusão, a recuperação de senha, a edição de perfil as reservas e usuários criados pelo administrador, as regras de antecedência e de uma reserva por cliente, o câmbio e o combustível e as restrições do banco. Eles usam um banco temporário e não alteram os seus dados. O teste de pedidos simultâneos só roda com MySQL (no SQLite ele aparece como *skipped*).
 
 ## Estrutura do projeto
 
@@ -312,14 +350,14 @@ O banco segue o dicionário de dados do projeto:
 
 - **Usuário** e **Endereço**: clientes e administradores. O usuário tem perfil (cliente ou administrador) e situação (ativo, inativo, pendente ou bloqueado).
 - **Marca**, **Modelo**, **Categoria**, **Classe** e **Categoria × Classe**: classificação dos veículos. A diária é definida pela combinação de categoria e classe.
-- **Veículo**: unidade física disponível para locação.
+- **Veículo**: unidade física disponível para locação, com placa, ano, motorização, câmbio e combustível (só para combustão e híbrido).
 - **Reserva**: liga o usuário ao veículo, com período, valor total e situação (pendente, confirmada, concluída ou cancelada). "Atrasada" é calculada: reserva confirmada cuja devolução já passou.
 
 No código, as situações da reserva são usadas por `Reserva.Status` (`Status.PENDENTE`, `Status.CONFIRMADA`...) e não escritas como texto, o que evita erros de digitação.
 
-Algumas regras são garantidas pelo **próprio banco** (`CheckConstraint`), e não só pelas telas: a devolução precisa ser depois da retirada, e valor, diária e quilometragem não podem ser negativos. Assim, nem uma gravação feita por fora das telas (pelo `/admin/` do Django, por exemplo) consegue deixar dados inválidos.
+Algumas regras são garantidas pelo **próprio banco** (`CheckConstraint`), e não só pelas telas: a devolução precisa ser depois da retirada; valor, diária e quilometragem não podem ser negativos; e o combustível só é preenchido para veículos a combustão ou híbridos. Assim, nem uma gravação feita por fora das telas (pelo `/admin/` do Django, por exemplo) consegue deixar dados inválidos.
 
-Alguns nomes do banco estão em inglês (as tabelas `user` e `address` e campos como `first_name` e `daily_rate`) porque seguem o dicionário de dados do projeto; o restante do código está em português.
+No banco, as tabelas do app `locacao` têm o prefixo do app (`locacao_veiculo`, `locacao_reserva`...), criado pelo Django. Alguns nomes do banco estão em inglês (as tabelas `user` e `address` e campos como `first_name` e `daily_rate`) porque seguem o dicionário de dados do projeto; o restante do código está em português.
 
 ## Segurança
 
