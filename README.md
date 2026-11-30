@@ -37,7 +37,7 @@ O NaipiCar propõe um ambiente digital para:
 | RF15 | Reservas criadas pelo administrador (cliente no balcão, telefone ou WhatsApp), com prévia e ajuste do valor | Pronto |
 | RF16 | Cadastros no painel (marcas, modelos, categorias, classes e diárias) | Pronto |
 
-O valor total da reserva é calculado automaticamente (número de diárias × diária da categoria/classe do veículo).
+O valor total da reserva é calculado automaticamente: **número de diárias × diária do veículo**. A diária vem da **combinação de categoria e classe** do veículo, cadastrada em Cadastros → Diárias (por exemplo, SUV + Classe C = R$ 279,00 por dia; 3 diárias = R$ 837,00).
 
 Regras da reserva (todas em `locacao/regras.py`):
 
