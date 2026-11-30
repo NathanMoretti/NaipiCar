@@ -19,23 +19,26 @@ O NaipiCar propõe um ambiente digital para:
 
 ## Funcionalidades
 
+A numeração segue o Quadro 1 (requisitos funcionais) do artigo do projeto.
+
 | Requisito | Funcionalidade | Situação |
 |---|---|---|
-| RF01 | Cadastro de cliente (nome, CPF, e-mail, telefone, endereço, senha forte e aceite dos termos) | Pronto |
-| RF02 | Login com e-mail e senha; administrador vai para o painel e cliente para o catálogo | Pronto |
-| RF03 | Catálogo de veículos com foto, modelo, ano, categoria, assentos, malas, motorização, combustível, câmbio e diária | Pronto |
-| RF04 | Busca por período livre, categoria, marca, motorização, câmbio, assentos, malas, diária máxima e texto, com ordenação e paginação | Pronto |
-| RF05 | Cadastro, edição e exclusão de veículos no painel (com câmbio, motorização e combustível), com validação de placa | Pronto |
-| RF06 | Dashboard com período e categoria à escolha: receita, reservas, ticket médio, ocupação e cancelamentos (com comparação com o período anterior), gráficos, desempenho por categoria, rankings, radar do dia e agenda dos próximos 7 dias. O administrador escolhe quais blocos aparecer | Pronto |
-| RF07 / RF08 | Gestão de reservas pelo administrador (busca, filtros e alteração de situação) | Pronto |
-| RF09 | "Minhas reservas" do cliente, com histórico, valor e situação | Pronto |
-| RF10 | Cancelamento da reserva pelo cliente (antes da retirada) | Pronto |
-| RF11 | Edição de perfil (foto, dados, endereço e troca de senha com a senha atual) | Pronto |
-| RF12 | Recuperação de senha por e-mail | Pronto |
-| RF13 | Usuários no painel (busca, situação e perfil da conta) | Pronto |
-| RF14 | Usuários cadastrados pelo administrador: a conta nasce sem senha e a pessoa recebe um link por e-mail para criar a própria | Pronto |
-| RF15 | Reservas criadas pelo administrador (cliente no balcão, telefone ou WhatsApp), com prévia e ajuste do valor | Pronto |
-| RF16 | Cadastros no painel (marcas, modelos, categorias, classes e diárias) | Pronto |
+| RF01 | Cadastro do cliente: nome completo, CPF, e-mail, telefone, endereço (rua, número, complemento opcional, bairro, cidade, estado e CEP), senha e aceite dos termos de uso. A foto de perfil é incluída depois, na edição de perfil (RF11) | Pronto |
+| RF02 | Login de clientes e administradores com e-mail e senha, direcionando cada perfil para a sua área | Pronto |
+| RF03 | Catálogo de veículos com foto, modelo, ano, categoria, diária, lugares, malas, motorização (combustão, híbrido ou elétrico), combustível (quando houver) e câmbio | Pronto |
+| RF04 | Busca e filtros no catálogo: datas de retirada e devolução, categoria, marca, motorização, câmbio, mínimo de lugares e de malas, diária máxima e nome do modelo ou da marca, com ordenação e paginação | Pronto |
+| RF05 | Painel de veículos: cadastrar, editar, visualizar e excluir, com foto (opcional), modelo, placa, categoria e classe (que definem a diária), ano, motorização, câmbio, combustível (exceto elétricos), quilometragem e status (Disponível ou Indisponível; "Reservado" é calculado pelas reservas) | Pronto |
+| RF06 | Dashboard gerencial com escolha de período e categoria: receita, reservas, ticket médio, ocupação e cancelamentos (com comparação com o período anterior), gráficos, desempenho por categoria, rankings, alertas de atraso, radar do dia e agenda dos próximos 7 dias; o administrador escolhe quais blocos exibir | Pronto |
+| RF07 | Gestão de reservas pelo administrador: busca por cliente, veículo, placa ou código da reserva e filtros por período e situação | Pronto |
+| RF08 | Detalhes da reserva e mudança de situação: de Em análise para Reservado ou Cancelado, e de Reservado para Concluído ou Cancelado; "Atrasado" é indicado automaticamente quando a devolução de uma reserva confirmada já passou | Pronto |
+| RF09 | "Minhas Reservas" do cliente: histórico, veículo, datas de retirada e devolução, valor total e situação | Pronto |
+| RF10 | Cancelamento pelo cliente, em "Minhas Reservas", de reserva em análise ou confirmada, até a data de retirada | Pronto |
+| RF11 | Edição de perfil: foto, nome, telefone, e-mail, endereço e troca de senha mediante a senha atual; o CPF não pode ser alterado | Pronto |
+| RF12 | Recuperação de senha por e-mail, com link de uso único válido por 1 hora | Pronto |
+| RF13 | Gestão de usuários pelo administrador: busca por nome, e-mail, CPF ou telefone, filtros por perfil e situação, e alteração do perfil (cliente ou administrador) e da situação da conta (ativa, inativa, pendente ou bloqueada) | Pronto |
+| RF14 | Cadastro de usuários pelo administrador: a conta nasce sem senha e a pessoa recebe por e-mail um link para definir a própria senha | Pronto |
+| RF15 | Reservas criadas pelo administrador para clientes atendidos no balcão, por telefone ou por aplicativo de mensagem, com prévia do valor, ajuste do valor (RN11) e escolha da situação inicial (Reservado ou Em análise) | Pronto |
+| RF16 | Cadastros auxiliares: marcas, modelos (com lugares e malas), categorias, classes e a diária de cada combinação de categoria e classe | Pronto |
 
 O valor total da reserva é calculado automaticamente: **número de diárias × diária do veículo**. A diária vem da **combinação de categoria e classe** do veículo, cadastrada em Cadastros → Diárias (por exemplo, SUV + Classe C = R$ 279,00 por dia; 3 diárias = R$ 837,00).
 
